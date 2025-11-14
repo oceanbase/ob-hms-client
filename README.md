@@ -1,93 +1,136 @@
-# Hive Metastore Client
+/**
+ * Copyright (c) 2023 OceanBase
+ * OceanBase CE is licensed under Mulan PubL v2.
+ * You can use this software according to the terms and conditions of the Mulan PubL v2.
+ * You may obtain a copy of Mulan PubL v2 at:
+ *          http://license.coscl.org.cn/MulanPubL-2.0
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PubL v2 for more details.
+ */
+
+# Hive Metastore Thrift Interface Documentation
+
+## Overview
+This repository contains the Thrift interface definition files for Apache Hive Metastore, specifically tailored for C++ code generation.
+
+## File Origin
+The `hive_metastore.thrift` file in this directory is **copied verbatim** from the official Apache Hive 4.0.1 release.  
+Source reference: [Apache Hive GitHub Repository](https://github.com/apache/hive/tags/rel/release-4.0.1)
+
+## Required Installation
+
+### Prerequisites
+- Apache Thrift compiler (version 0.13.0 or later recommended)
+- C++ development tools (gcc/g++, make, cmake) (!!! Will use observer development tools)
+- Boost libraries (for C++ Thrift runtime)
+
+### System Dependencies
+For Ubuntu/Debian:
+```bash
+sudo apt-get update
+sudo apt-get install build-essential cmake libboost-all-dev libssl-dev libevent-dev
+```
+
+For CentOS/RHEL:
+```bash
+sudo yum groupinstall "Development Tools"
+sudo yum install cmake boost-devel openssl-devel libevent-devel
+```
+
+## Code Generation Usage
+To generate C++ client code from the Thrift definition:
+```bash
+cd src/share/catalog/hive/thrift
+${THRIFT_HOME}/bin/thrift -I ${THRIFT_HOME} -strict --gen cpp -out ./gen_cpp share/fb303/if/fb303.thrift
+${THRIFT_HOME}/bin/thrift -I ${THRIFT_HOME} -strict --gen cpp -out ./gen_cpp hive_metastore.thrift
+```
+
+The generated code will be output to a gen_cpp directory. Ensure you have:
+
+1. Proper include paths configured for Thrift dependencies.
+2. Required permissions to write to the target directory.
+
+## How To
+### How to install thrift?
+
+#### Method : Build from Source (Recommended)
+
+1. **Download Thrift source:**
+```bash
+# wget the thrift from official website
+tar -xzf thrift-0.16.0.tar.gz
+cd thrift-0.16.0
+```
+
+2. **Configure and build:**
+
+>  Note: some dev machine without the compatible boost version, then should download and set the --with-boost configure.
+
+```bash
+./configure --prefix=/usr/local --enable-static --with-c_glib=yes  --with-cpp=yes  --without-erlang --without-nodejs --without-python --without-py3 --without-perl --without-php --without-php_extension --without-ruby --without-haskell --without-go --without-swift --without-dotnetcore --without-qt5 --enable-tutorial=no --enable-tests=no  CFLAGS="-g -O2 -fPIC" CXXFLAGS="-g -O2 -fPIC" --with-boost=/PATH/TO/BOOST
+make -j$(nproc)
+sudo make install
+```
+
+3. **Verify installation:**
+```bash
+thrift --version
+```
 
 
+### Environment Setup
 
-## Getting started
+After installation, set the `THRIFT_HOME` environment variable:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+```bash
+export THRIFT_HOME=/usr/local  # or wherever thrift is installed
+export PATH=$THRIFT_HOME/bin:$PATH
+```
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Add to your shell profile (`.bashrc`, `.zshrc`, etc.) for persistence.
 
-## Add your files
+### Generated Files Structure
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+After running the code generation commands, you'll get:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.oceanbase-dev.com/oceanbase/hive-metastore-client.git
-git branch -M master
-git push -uf origin master
+gen_cpp/
+├── hive_metastore_constants.cpp
+├── hive_metastore_constants.h
+├── hive_metastore_types.cpp
+├── hive_metastore_types.h
+├── hive_metastore.cpp
+├── hive_metastore.h
+├── fb303_constants.cpp
+├── fb303_constants.h
+├── fb303_types.cpp
+├── fb303_types.h
+├── fb303.cpp
+└── fb303.h
 ```
 
-## Integrate with your tools
+### Troubleshooting
 
-- [ ] [Set up project integrations](https://gitlab.oceanbase-dev.com/oceanbase/hive-metastore-client/-/settings/integrations)
+**Common Issues:**
 
-## Collaborate with your team
+1. **"thrift: command not found"**
+   - Ensure Thrift is installed and in your PATH
+   - Check `which thrift` and `thrift --version`
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+2. **"Cannot find Thrift headers"**
+   - Verify `THRIFT_HOME` is set correctly
+   - Check include paths in your build configuration
 
-## Test and Deploy
+3. **Compilation errors with generated code**
+   - Ensure you're using compatible Thrift and Boost versions
+   - Check that all required dependencies are installed
 
-Use the built-in continuous integration in GitLab.
+4. **STD library may cause performance issue in OBSERVER**
+   - Can traverse thirft repo to fbthrift repo.
+   - Should test and valid the performance issue.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Version Compatibility:**
+- Hive 4.0.1 thrift files work best with Thrift 0.13.0+
+- For older Hive versions, use corresponding Thrift versions
