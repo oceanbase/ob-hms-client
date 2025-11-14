@@ -40,6 +40,18 @@ The generated code will be output to a gen_cpp directory. Ensure you have:
 1. Proper include paths configured for Thrift dependencies.
 2. Required permissions to write to the target directory.
 
+## Compile
+```bash
+bash build.sh debug/release
+cd build_debug/build_release
+make
+```
+
+## Build RPM
+```bash
+bash rpm/devdeps-obcharset-build.sh
+```
+
 ## How To
 ### How to install thrift?
 
