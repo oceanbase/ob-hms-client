@@ -1,0 +1,13 @@
+
+[target-default]
+os=7
+arch=x86_64
+repo=https://mirrors.oceanbase.com/oceanbase/development-kit/el/7/x86_64/
+
+[deps]
+devdeps-boost-1.74.0-72024092811.el7.x86_64.rpm
+devdeps-apache-thrift-0.16.0-132025070909.el7.x86_64.rpm
+
+[tools]
+obdevtools-cmake-3.30.3-52024111819.el7.x86_64.rpm
+obdevtools-gcc9-9.3.0-52022092914.el7.x86_64.rpm

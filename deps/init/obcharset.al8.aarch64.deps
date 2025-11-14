@@ -1,0 +1,13 @@
+
+[target-default]
+os=8
+arch=aarch64
+repo=https://mirrors.oceanbase.com/oceanbase/development-kit/al/8/aarch64/
+
+[deps]
+devdeps-boost-1.74.0-72024092811.al8.aarch64.rpm
+devdeps-apache-thrift-0.16.0-132025070909.al8.aarch64.rpm
+
+[tools]
+obdevtools-cmake-3.30.3-52024111819.al8.aarch64.rpm
+obdevtools-gcc9-9.3.0-152024092711.al8.aarch64.rpm

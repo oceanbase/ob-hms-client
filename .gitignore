@@ -1,0 +1,4 @@
+build_release/
+build_debug/
+deps/3rd
+rpm/*.rpm
